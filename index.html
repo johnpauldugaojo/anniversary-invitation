@@ -76,6 +76,74 @@
           if (e.target === popup) dismiss();
         };
       }
+
+      /**
+       * Serene Easter Egg — tap the 👧 flip card 3x to unlock a surprise message
+       */
+      function initSereneEasterEgg() {
+        // Serene card is index 4 in the loveCards array
+        const SERENE_INDEX = 4;
+        let tapCount = 0;
+        let tapTimer = null;
+
+        // Wait for cards to render, then attach listener
+        setTimeout(() => {
+          const cards = document.querySelectorAll('.flip-card');
+          const sereneCard = cards[SERENE_INDEX];
+          if (!sereneCard) return;
+
+          sereneCard.addEventListener('click', () => {
+            tapCount++;
+            clearTimeout(tapTimer);
+            tapTimer = setTimeout(() => {
+              tapCount = 0;
+            }, 2000);
+            if (tapCount >= 3) {
+              tapCount = 0;
+              showSerenePopup();
+            }
+          });
+        }, 500);
+
+        function showSerenePopup() {
+          const popup = document.getElementById('serene-popup');
+          const card = document.getElementById('serene-card');
+          popup.classList.remove('hidden');
+          card.classList.remove('dismissing');
+          void card.offsetWidth;
+
+          function dismiss() {
+            card.classList.add('dismissing');
+            setTimeout(() => popup.classList.add('hidden'), 320);
+          }
+          document.getElementById('serene-close').onclick = dismiss;
+          document.getElementById('serene-ok').onclick = dismiss;
+          popup.onclick = (e) => {
+            if (e.target === popup) dismiss();
+          };
+        }
+      }
+
+      /**
+       * Photo Gallery — polaroid-style cards, auto-hidden if photos array is empty
+       */
+      function initPhotoGallery() {
+        const photos = INVITATION_CONFIG.photos;
+        if (!photos || photos.length === 0) return;
+
+        const section = document.getElementById('photo-gallery-section');
+        const grid = document.getElementById('photo-gallery-grid');
+        section.classList.remove('hidden');
+
+        const tilts = [-3, 1.5, -2, 2.5, -1.5, 3, -2.5, 1, -3.5, 2];
+        photos.forEach((photo, i) => {
+          const div = document.createElement('div');
+          div.className = 'polaroid';
+          div.style.setProperty('--tilt', tilts[i % tilts.length] + 'deg');
+          div.innerHTML = `<img src="${photo.src}" alt="${photo.caption}" loading="lazy" /><p class="pol-caption">${photo.caption}</p>`;
+          grid.appendChild(div);
+        });
+      }
     </script>
 
     <style>
@@ -303,6 +371,77 @@
       }
       #jh-card.dismissing {
         animation: jhSlideOut 0.35s ease-in forwards;
+      }
+
+      /* Serene Easter Egg Popup */
+      @keyframes serenePopIn {
+        0% {
+          opacity: 0;
+          transform: scale(0.3) rotate(10deg);
+        }
+        60% {
+          transform: scale(1.08) rotate(-3deg);
+        }
+        80% {
+          transform: scale(0.96) rotate(1deg);
+        }
+        100% {
+          opacity: 1;
+          transform: scale(1) rotate(0deg);
+        }
+      }
+      @keyframes sereneOut {
+        to {
+          opacity: 0;
+          transform: scale(0.7) translateY(30px);
+        }
+      }
+      #serene-card {
+        animation: serenePopIn 0.6s cubic-bezier(0.34, 1.56, 0.64, 1) forwards;
+      }
+      #serene-card.dismissing {
+        animation: sereneOut 0.3s ease-in forwards;
+      }
+
+      /* Polaroid Photo Gallery */
+      .polaroid {
+        flex-shrink: 0;
+        width: 155px;
+        background: #fff;
+        padding: 10px 10px 30px;
+        box-shadow:
+          0 8px 22px -4px rgba(94, 61, 143, 0.18),
+          0 2px 8px rgba(0, 0, 0, 0.07);
+        border-radius: 2px;
+        transform: rotate(var(--tilt));
+        transition:
+          transform 0.35s cubic-bezier(0.34, 1.56, 0.64, 1),
+          box-shadow 0.3s ease;
+        cursor: pointer;
+        scroll-snap-align: start;
+      }
+      .polaroid:hover,
+      .polaroid:active {
+        transform: rotate(0deg) scale(1.07) translateY(-6px);
+        box-shadow: 0 16px 36px -6px rgba(94, 61, 143, 0.28);
+        z-index: 10;
+        position: relative;
+      }
+      .polaroid img {
+        width: 100%;
+        height: 135px;
+        object-fit: cover;
+        display: block;
+        border-radius: 1px;
+      }
+      .polaroid .pol-caption {
+        text-align: center;
+        font-family: 'Caveat', cursive;
+        font-size: 14px;
+        font-weight: 600;
+        color: #3d262a;
+        margin-top: 7px;
+        line-height: 1.2;
       }
     </style>
   </head>
@@ -768,6 +907,71 @@
         ></div>
       </section>
 
+      <!-- Serene Easter Egg Popup (tap 👧 card 3x to unlock) -->
+      <div
+        id="serene-popup"
+        class="fixed inset-0 z-40 flex items-center justify-center p-6 hidden"
+        style="background: rgba(46, 31, 74, 0.5); backdrop-filter: blur(6px)"
+      >
+        <div
+          id="serene-card"
+          class="romantic-card p-6 max-w-xs w-full text-center relative"
+        >
+          <button
+            id="serene-close"
+            class="absolute top-3 right-4 text-2xl leading-none text-espresso/40 hover:text-espresso/70"
+          >
+            ×
+          </button>
+          <img
+            src="images/p4.jpg"
+            alt="Serene"
+            class="w-32 h-32 object-cover rounded-full mx-auto mb-3 shadow-lg border-4 border-gold-300"
+          />
+          <p class="font-hand text-3xl text-espresso mb-2">Hi Mommy! 💜</p>
+          <p class="text-sm text-espresso/80 leading-relaxed px-2">
+            "Excited na rin ako sa date niyo ni Daddy!<br />
+            Love you so much, Mommy! 🍼✨"
+          </p>
+          <p class="text-xs text-espresso/45 mt-2">— Serene 👼</p>
+          <button
+            id="serene-ok"
+            class="btn-primary-romantic text-white text-sm font-bold px-6 py-2.5 rounded-full mt-4"
+          >
+            So cute! 🥹
+          </button>
+        </div>
+      </div>
+
+      <!-- Photo Gallery Section (auto-hides if photos array in config is empty) -->
+      <section
+        id="photo-gallery-section"
+        class="hidden romantic-card p-4 sm:p-6 md:p-8 reveal-section"
+      >
+        <div class="text-center mb-5">
+          <span
+            class="text-xs font-bold uppercase tracking-widest text-gold-600"
+            >Our Story</span
+          >
+          <h2
+            class="font-hand text-3xl sm:text-4xl font-bold text-espresso mt-0.5"
+          >
+            Our Moments 📸
+          </h2>
+          <p class="text-xs text-espresso/65 mt-1">
+            Swipe to see our memories 🥰
+          </p>
+        </div>
+        <div
+          id="photo-gallery-grid"
+          class="flex gap-5 overflow-x-auto pb-3"
+          style="
+            scroll-snap-type: x mandatory;
+            -webkit-overflow-scrolling: touch;
+          "
+        ></div>
+      </section>
+
       <!-- ======================================================================
          6. OPTIONAL RSVP-STYLE TEXT DADDY BUTTON & FOOTER
          ====================================================================== -->
@@ -875,7 +1079,7 @@
             back: 'Through every ups and downs, pipiliin at pipiliin pa rin kita araw-araw, Mommy. Love na love ko kayo ni Serene. 💍',
           },
           {
-            emoji: '👶',
+            emoji: '👧',
             front:
               'Nagpadeploy na tayo ng pinaka-cute na project natin — 3AM shifts included',
             back: 'Si Serene ang pinakamahalagang chapter ng story natin. She made us a family, and I fall in love with you even more every time I see you with her. 💕',
@@ -885,6 +1089,16 @@
             front: 'Alam ko may bias ka na si Jeonghan ng Seventeen...',
             back: 'Pero si Jayps lang ang bias wrecker mo sa real life. At hindi ka niya i-iinvite sa Parmigiano. 😏💍',
           },
+        ],
+
+        // PHOTO GALLERY
+        // HOW TO ADD: Convert each photo to base64 at https://base64.guru/converter/encode/image
+        // Then add: { src: 'data:image/jpeg;base64,...', caption: 'Your caption here' }
+        // Leave empty [] to hide the gallery section.
+        photos: [
+          { src: 'images/p1.jpg', caption: 'Our Family 👨‍👩‍👧' },
+          { src: 'images/p2.jpg', caption: 'My Everything 💕' },
+          { src: 'images/p3.jpg', caption: 'Memories 🥰' },
         ],
 
         // RSVP Button Configuration ("Text Daddy: I'm coming!")
@@ -1073,6 +1287,8 @@
         initYesCelebration();
         initCountdown();
         initMuteButton();
+        initSereneEasterEgg();
+        initPhotoGallery();
       });
 
       /**
