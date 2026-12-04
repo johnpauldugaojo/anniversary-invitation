@@ -684,11 +684,9 @@
 
             <span class="text-espresso/65 font-medium">Status:</span>
             <div>
-              <span
-                class="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full bg-emerald-100 text-emerald-800 font-bold text-xs"
-              >
-                PASSED ✅
-              </span>
+              <span id="qa-status"
+                class="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full bg-amber-100 text-amber-700 font-bold text-xs"
+              >TO-DO ⏳</span>
             </div>
 
             <span class="text-espresso/65 font-medium">Bugs found:</span>
@@ -696,12 +694,6 @@
 
             <span class="text-espresso/65 font-medium">Tester:</span>
             <span id="qa-tester" class="font-bold text-blush-600">Jayps</span>
-
-            <span class="text-espresso/65 font-medium">Sign-off:</span>
-            <span id="qa-signoff" class="font-bold text-gold-600"
-              >Approved forever 💍</span
-            >
-          </div>
         </div>
       </section>
 
@@ -1086,7 +1078,6 @@
 
         // QA Test Report Card Custom Fields
         minorBugHabit: 'laging gutom pero cute pa rin 😋',
-        signOffText: 'Approved 💍',
 
         // Funny Taglish messages when she tries to click/tap "NO"
         noButtonMessages: [
@@ -1358,7 +1349,6 @@
           `Our ${cfg.anniversaryYears} years together`;
         document.getElementById('qa-bugs').textContent = '0';
         document.getElementById('qa-tester').textContent = cfg.husbandName;
-        document.getElementById('qa-signoff').textContent = cfg.signOffText;
 
         // Dinner Date, Time & Venue
         document.getElementById('display-date-time').textContent =
@@ -1571,6 +1561,11 @@
             'Best decision ever! See you on our date, mommy! 🥰';
 
           // Launch confetti & hearts
+          // Update QA status badge to Approved
+          const qaStatus = document.getElementById('qa-status');
+          qaStatus.textContent = 'APPROVED ✅';
+          qaStatus.className = 'inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full bg-emerald-100 text-emerald-800 font-bold text-xs';
+
           launchCelebrationConfetti();
           // Show Jeonghan approval popup after a short delay 😂
           setTimeout(showJeonghanPopup, 900);
